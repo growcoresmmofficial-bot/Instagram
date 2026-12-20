@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PassCollect</title>
+</head>
+<body>
+
+  <input
+    type="text"
+    id="schoolName"
+    placeholder="School Name"
+  >
+
+  <br><br>
+
+  <input
+    type="text"
+    id="cityName"
+    placeholder="City Name"
+  >
+
+  <br><br>
+
+  <button id="enterBtn">Enter</button>
+
+  <script type="module">
+    import { db } from "./firebase.js";
+    import {
+      ref,
+      push,
+      set
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+    document.getElementById("enterBtn").addEventListener("click", async () => {
+      const school = document.getElementById("schoolName").value.trim();
+      const city = document.getElementById("cityName").value.trim();
+
+      if (!school || !city) {
+        alert("Please fill both fields!");
+        return;
+      }
+
+      try {
+        const newEntry = push(ref(db, "schools"));
+
+        await set(newEntry, {
+          schoolName: school,
+          cityName: city,
+          createdAt: Date.now()
+        });
+
+        alert("Data saved successfully!");
+
+        document.getElementById("schoolName").value = "";
+        document.getElementById("cityName").value = "";
+
+      } catch (error) {
+        alert("Error: " + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>
